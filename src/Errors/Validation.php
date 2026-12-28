@@ -12,10 +12,10 @@ class Validation extends \Exception
      *
      * @param mixed $jsonResult
      * @param int $code
-     * @param \Exception $previous
+     * @param \Exception|null $previous
      *
      */
-    public function __construct($jsonResult, $code = 0, \Exception $previous = null)
+    public function __construct($jsonResult, $code = 0, ?\Exception $previous = null)
     {
         $this->detail = $jsonResult['detail'] ?? [];
 
