@@ -734,12 +734,23 @@ class GetReceiptTest extends TestCase
         );
     }
 
+    public function testMapReceiptWithoutPrepaymentRelationId(): void
+    {
+        $jsonResponse = json_decode($this->jsonString, true);
+        unset($jsonResponse['pre_payment_relation_id']);
+
+        $mapped = (new ReceiptMapper())->jsonToObject($jsonResponse);
+
+        $this->assertNull($mapped->pre_payment_relation_id);
+    }
+
     public function testMapGetShiftWithJson(): void
     {
         $jsonResponse = json_decode($this->jsonString, true);
 
         $mapped = (new ReceiptMapper())->jsonToObject($jsonResponse);
 
+        $this->assertSame('', $mapped->pre_payment_relation_id);
         $this->assertEquals(
             'c6a66550-44b8-4767-9bb0-66f0123c8efa',
             $mapped->id
