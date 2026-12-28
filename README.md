@@ -55,6 +55,15 @@ $config = new \igorbunov\Checkbox\Config([
 $api = new \igorbunov\Checkbox\CheckboxJsonApi($config);
 $api->signInCashier();
 ```
+
+Если у вас уже есть настроенный HTTP-клиент PSR-18 (`Psr\Http\Client\ClientInterface`), можно передать его в SDK.
+Тайм-ауты задаются в настройках этого клиента.
+
+```php
+$api = \igorbunov\Checkbox\CheckboxJsonApi::withHttpClient($config, $httpClient);
+$api->signInCashier();
+```
+
 ##### Логаут кассира:
 ```php
 $api->signOutCashier();

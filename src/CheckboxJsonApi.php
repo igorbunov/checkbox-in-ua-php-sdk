@@ -3,6 +3,7 @@
 namespace igorbunov\Checkbox;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\Request;
 use igorbunov\Checkbox\Errors\BadRequestExceptionFactory;
 use igorbunov\Checkbox\Errors\EmptyResponse;
 use igorbunov\Checkbox\Errors\InvalidCredentials;
@@ -53,6 +54,7 @@ use igorbunov\Checkbox\Models\Shifts\ZReport;
 use igorbunov\Checkbox\Models\Transactions\Transaction;
 use igorbunov\Checkbox\Models\Transactions\Transactions;
 use igorbunov\Checkbox\Models\Transactions\TransactionsQueryParams;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\ResponseInterface;
 
 class CheckboxJsonApi
@@ -60,8 +62,9 @@ class CheckboxJsonApi
     /** @var Routes $routes */
     private $routes;
 
-    /** @var Client $guzzleClient */
-    private $guzzleClient;
+    private ?Client $guzzleClient = null;
+
+    private ?ClientInterface $httpClient = null;
 
     /** @var int $connectTimeout */
     private $connectTimeout;
@@ -86,16 +89,11 @@ class CheckboxJsonApi
      * @param int $connectTimeoutSeconds
      *
      */
-    public function __construct(Config $config, int $connectTimeoutSeconds = 5)
+    public function __construct(#[\SensitiveParameter] Config $config, int $connectTimeoutSeconds = 5)
     {
         $this->config = $config;
         $this->connectTimeout = $connectTimeoutSeconds;
         $this->routes = new Routes($this->config->get(Config::API_URL));
-
-        $this->guzzleClient = new Client([
-            'verify' => false,
-            'http_errors' => false
-        ]);
 
         $this->requestOptions = [
             'connect_timeout' => $this->connectTimeout,
@@ -106,6 +104,23 @@ class CheckboxJsonApi
                 'X-Client-Version' => $this->config->get(Config::HEADER_CLIENT_VERSION),
             ]
         ];
+    }
+
+    /**
+     * Use a caller-configured PSR-18 client for all API requests.
+     *
+     * Configure transport options such as timeouts on the client itself.
+     *
+     * @see https://www.php-fig.org/psr/psr-18/#clientinterface
+     */
+    public static function withHttpClient(
+        #[\SensitiveParameter] Config $config,
+        ClientInterface $httpClient
+    ): self {
+        $api = new self($config);
+        $api->httpClient = $httpClient;
+
+        return $api;
     }
 
     private function setHeadersWithToken(string $token): void
@@ -802,8 +817,27 @@ class CheckboxJsonApi
     /**
      * @param array<mixed> $options
      */
-    protected function sendRequest(string $method, string $uri = '', array $options = []): ResponseInterface
-    {
+    protected function sendRequest(
+        string $method,
+        string $uri = '',
+        #[\SensitiveParameter] array $options = []
+    ): ResponseInterface {
+        if ($this->httpClient !== null) {
+            $request = new Request(
+                strtoupper($method),
+                $uri,
+                $options['headers'] ?? [],
+                $options['body'] ?? null
+            );
+
+            return $this->httpClient->sendRequest($request);
+        }
+
+        $this->guzzleClient ??= new Client([
+            'verify' => false,
+            'http_errors' => false,
+        ]);
+
         return $this->guzzleClient->request($method, $uri, $options);
     }
 }
