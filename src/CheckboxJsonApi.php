@@ -277,7 +277,7 @@ class CheckboxJsonApi
 
     // start Shift methods //
 
-    public function getShifts(ShiftsQueryParams $queryParams = null): ?Shifts
+    public function getShifts(?ShiftsQueryParams $queryParams = null): ?Shifts
     {
         if (is_null($queryParams)) {
             $queryParams = new ShiftsQueryParams();
@@ -345,7 +345,7 @@ class CheckboxJsonApi
 
     // start cash registers methods //
 
-    public function getCashRegisters(CashRegistersQueryParams $queryParams = null): ?CashRegisters
+    public function getCashRegisters(?CashRegistersQueryParams $queryParams = null): ?CashRegisters
     {
         if (is_null($queryParams)) {
             $queryParams = new CashRegistersQueryParams();
@@ -398,7 +398,7 @@ class CheckboxJsonApi
 
     // start receipts methods //
 
-    public function getReceipts(ReceiptsQueryParams $queryParams = null): ?Receipts
+    public function getReceipts(?ReceiptsQueryParams $queryParams = null): ?Receipts
     {
         if (is_null($queryParams)) {
             $queryParams = new ReceiptsQueryParams();
