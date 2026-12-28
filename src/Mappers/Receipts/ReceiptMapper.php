@@ -57,7 +57,7 @@ class ReceiptMapper
             $json['is_sent_dps'],
             $json['sent_dps_at'] ?? '',
             $shift,
-            $json['pre_payment_relation_id']
+            $json['pre_payment_relation_id'] ?? null
         );
 
         return $receipt;
